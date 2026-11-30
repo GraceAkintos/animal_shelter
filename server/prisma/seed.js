@@ -1,36 +1,29 @@
-// Seed script: fills the database with demo data for development and the live demo.
-// Run with: npx prisma db seed
+/*
+ * Fills the database with demo data. Runs on every reset, so the demo always starts the same.
+ * All demo accounts use the password: Demo123!
+ */
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
-// Returns a date relative to today, so demo data always looks current
-// e.g. daysFromNow(0, 14) = today at 2:00 PM, daysFromNow(-30) = 30 days ago
+// A date relative to today, e.g. daysFromNow(3, 14) = 3 days from now at 2:00 PM
 function daysFromNow(days, hour = 9, minute = 0) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  d.setHours(hour, minute, 0, 0);
-  return d;
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  date.setHours(hour, minute, 0, 0);
+  return date;
 }
 
-// Deletes all data, children first (tables with foreign keys before the tables they point to)
+// Delete children before parents, so no foreign key points at a deleted row
 async function clearDatabase() {
-  await prisma.activityLog.deleteMany();
-  await prisma.notification.deleteMany();
-  await prisma.volunteerShift.deleteMany();
-  await prisma.volunteerProfile.deleteMany();
-  await prisma.fosterPlacement.deleteMany();
-  await prisma.fosterHome.deleteMany();
-  await prisma.fosterApplication.deleteMany();
-  await prisma.adoption.deleteMany();
+  await prisma.volunteerSignup.deleteMany();
+  await prisma.volunteerOpportunity.deleteMany();
+  await prisma.volunteerApplication.deleteMany();
+  await prisma.contactMessage.deleteMany();
+  await prisma.favorite.deleteMany();
   await prisma.adoptionApplication.deleteMany();
-  await prisma.appointment.deleteMany();
-  await prisma.shelterEvent.deleteMany();
-  await prisma.animalCareRecord.deleteMany();
   await prisma.vaccination.deleteMany();
-  await prisma.animalHealthRecord.deleteMany();
-  await prisma.inventoryItem.deleteMany();
   await prisma.animal.deleteMany();
   await prisma.user.deleteMany();
   await prisma.role.deleteMany();
@@ -39,244 +32,205 @@ async function clearDatabase() {
 async function main() {
   await clearDatabase();
 
-  // ─────────────── ROLES (FR-05) ───────────────
-  const roleDescriptions = {
-    admin: 'Full system access, user and role management',
-    staff: 'Manages animals, adoptions, foster care, inventory and schedules',
-    vet: 'Records medical information, vaccinations and appointments',
-    volunteer: 'Records animal care and volunteer hours',
-    adopter: 'Browses animals and submits adoption applications',
-    foster: 'Submits foster applications and cares for foster animals',
-  };
-  const roles = {};
-  for (const [role_name, description] of Object.entries(roleDescriptions)) {
-    roles[role_name] = await prisma.role.create({ data: { role_name, description } });
-  }
+  // Roles
+  const adminRole = await prisma.role.create({ data: { role_name: 'admin', description: 'Shelter staff who manage animals, applications and volunteers' } });
+  const userRole = await prisma.role.create({ data: { role_name: 'user', description: 'Registered visitor who can adopt, volunteer and save favorites' } });
 
-  // ─────────────── USERS ───────────────
-  // Every account uses the same demo password, hashed with bcrypt (NFR-01)
+  // Users
   const password_hash = await bcrypt.hash('Demo123!', 12);
-  const makeUser = (full_name, email, role, phone = null) =>
-    prisma.user.create({
-      data: { full_name, email, phone, password_hash, role_id: roles[role].role_id },
-    });
+  const makeUser = (full_name, email, role_id, phone) =>
+    prisma.user.create({ data: { full_name, email, role_id, phone, password_hash } });
 
-  // One demo login per role, listed on the login page for the professor
-  const admin = await makeUser('Demo Admin', 'admin@demo.com', 'admin', '(417) 555-0001');
-  const staff = await makeUser('Demo Staff', 'staff@demo.com', 'staff', '(417) 555-0002');
-  const vet = await makeUser('Dr. Demo Vet', 'vet@demo.com', 'vet', '(417) 555-0003');
-  const volunteer = await makeUser('Demo Volunteer', 'volunteer@demo.com', 'volunteer', '(417) 555-0004');
-  const adopter = await makeUser('Demo Adopter', 'adopter@demo.com', 'adopter', '(417) 555-0005');
-  const foster = await makeUser('Demo Foster', 'foster@demo.com', 'foster', '(417) 555-0006');
+  const admin = await makeUser('Demo Admin', 'admin@demo.com', adminRole.role_id, '417-555-0100');
+  const demoUser = await makeUser('Demo User', 'user@demo.com', userRole.role_id, '417-555-0101');
+  const demoVolunteer = await makeUser('Demo Volunteer', 'volunteer@demo.com', userRole.role_id, '417-555-0102');
+  const taylor = await makeUser('Taylor Brooks', 'taylor.brooks@example.com', userRole.role_id, '417-555-0110');
+  const sarah = await makeUser('Sarah Johnson', 'sarah.johnson@example.com', userRole.role_id, '417-555-0111');
+  const john = await makeUser('John Smith', 'john.smith@example.com', userRole.role_id, '417-555-0112');
+  const emma = await makeUser('Emma Brown', 'emma.brown@example.com', userRole.role_id, '417-555-0113');
 
-  // Extra people from the SRS mockups (Figures 13 and 14)
-  const taylor = await makeUser('Taylor Brooks', 'taylor.brooks@example.com', 'adopter', '(417) 555-0110');
-  const sarah = await makeUser('Sarah Johnson', 'sarah.johnson@example.com', 'foster', '(417) 555-0201');
-  const emily = await makeUser('Emily Davis', 'emily.davis@example.com', 'foster', '(417) 555-0202');
-  const robert = await makeUser('Robert Chen', 'robert.chen@example.com', 'foster', '(417) 555-0203');
-  const maria = await makeUser('Maria Lopez', 'maria.lopez@example.com', 'foster', '(417) 555-0204');
-  const michael = await makeUser('Michael Lee', 'michael.lee@example.com', 'foster', '(417) 555-0205');
-  const priya = await makeUser('Priya Patel', 'priya.patel@example.com', 'foster', '(417) 555-0206');
-  const tom = await makeUser('Tom Rivera', 'tom.rivera@example.com', 'foster', '(417) 555-0207');
-  const john = await makeUser('John Smith', 'john.smith@example.com', 'volunteer', '(417) 555-0101');
-  const emma = await makeUser('Emma Brown', 'emma.brown@example.com', 'volunteer', '(417) 555-0102');
-  const david = await makeUser('David Lee', 'david.lee@example.com', 'volunteer', '(417) 555-0103');
-  const ana = await makeUser('Ana Torres', 'ana.torres@example.com', 'volunteer', '(417) 555-0104');
-
-  // ─────────────── ANIMALS (FR-06) ───────────────
+  // Animals
   const animalData = [
-    { name: 'Max', species: 'Dog', breed: 'Labrador', age: 3, weight: 65, sex: 'Male', color: 'Yellow', intake_type: 'Stray', location: 'Kennel A1', status: 'available', daysAgo: 30 },
-    { name: 'Luna', species: 'Cat', breed: 'Siamese', age: 2, weight: 9, sex: 'Female', color: 'Cream', intake_type: 'Owner Surrender', location: 'Cat Room 1', status: 'adopted', daysAgo: 60 },
-    { name: 'Bella', species: 'Dog', breed: 'Golden Retriever', age: 2, weight: 58, sex: 'Female', color: 'Golden', intake_type: 'Owner Surrender', location: 'Kennel A2', status: 'pending', daysAgo: 21 },
-    { name: 'Charlie', species: 'Dog', breed: 'Beagle', age: 5, weight: 25, sex: 'Male', color: 'Tricolor', intake_type: 'Transfer', location: 'Kennel B1', status: 'available', daysAgo: 14 },
-    { name: 'Milo', species: 'Cat', breed: 'Tabby', age: 1, weight: 8, sex: 'Male', color: 'Orange', intake_type: 'Stray', location: 'Medical Ward', status: 'medical_hold', daysAgo: 7 },
-    { name: 'Daisy', species: 'Rabbit', breed: 'Holland Lop', age: 1, weight: 3, sex: 'Female', color: 'White', intake_type: 'Owner Surrender', location: 'Small Animal Room', status: 'available', daysAgo: 2 },
-    { name: 'Rocky', species: 'Dog', breed: 'Pit Bull Mix', age: 4, weight: 55, sex: 'Male', color: 'Brindle', intake_type: 'Stray', location: 'Foster', status: 'in_foster', daysAgo: 45 },
-    { name: 'Cleo', species: 'Cat', breed: 'Calico', age: 3, weight: 10, sex: 'Female', color: 'Calico', intake_type: 'Stray', location: 'Foster', status: 'in_foster', daysAgo: 40 },
-    { name: 'Oliver', species: 'Cat', breed: 'Maine Coon', age: 6, weight: 15, sex: 'Male', color: 'Brown Tabby', intake_type: 'Owner Surrender', location: 'Foster', status: 'in_foster', daysAgo: 50 },
-    { name: 'Pepper', species: 'Dog', breed: 'Border Collie', age: 1, weight: 35, sex: 'Female', color: 'Black and White', intake_type: 'Transfer', location: 'Kennel B2', status: 'available', daysAgo: 0 },
+    { name: 'Max', species: 'dog', breed: 'Labrador Retriever', age: 3, gender: 'male', size: 'large', color: 'Yellow', weight: 70,
+      description: 'Max is a goofy, loyal Lab who loves fetch and swimming. He would thrive with an active family.',
+      spayed_neutered: true, dietary_needs: 'Adult large-breed dry food, twice daily.',
+      behavior_notes: 'Friendly and energetic. Great with kids and other dogs.' },
+    { name: 'Luna', species: 'cat', breed: 'Domestic Shorthair', age: 2, gender: 'female', size: 'small', color: 'Gray', weight: 9,
+      description: 'Luna is a gentle lap cat who loves sunny windowsills.', status: 'adopted',
+      spayed_neutered: true, behavior_notes: 'Calm and affectionate. Prefers a quiet home.' },
+    { name: 'Bella', species: 'dog', breed: 'Beagle', age: 4, gender: 'female', size: 'medium', color: 'Tricolor', weight: 24,
+      description: 'Bella is a curious Beagle with a happy tail and a great nose.', status: 'pending',
+      spayed_neutered: true, dietary_needs: 'Measured portions; prone to overeating.',
+      behavior_notes: 'Loves sniffing walks. May howl when left alone for long periods.' },
+    { name: 'Charlie', species: 'dog', breed: 'German Shepherd', age: 5, gender: 'male', size: 'large', color: 'Black and tan', weight: 80,
+      description: 'Charlie is a smart, protective shepherd who already knows sit, stay and down.', status: 'pending',
+      spayed_neutered: true, behavior_notes: 'Best as the only dog. Needs an experienced owner.' },
+    { name: 'Milo', species: 'cat', breed: 'Siamese', age: 6, gender: 'male', size: 'small', color: 'Seal point', weight: 11,
+      description: 'Milo is a talkative Siamese who will greet you at the door every day.',
+      spayed_neutered: true, dietary_needs: 'Prescription kidney-support wet food.',
+      behavior_notes: 'Very social and vocal.', special_care: 'Daily thyroid medication given with food.' },
+    { name: 'Daisy', species: 'dog', breed: 'Golden Retriever', age: 1, gender: 'female', size: 'large', color: 'Golden', weight: 55,
+      description: 'Daisy is a sweet young Golden still learning her manners. She loves everyone she meets.',
+      spayed_neutered: false, dietary_needs: 'Large-breed puppy food until 18 months.',
+      behavior_notes: 'Playful and eager to please. Needs basic training.', special_care: 'Scheduled to be spayed before adoption.' },
+    { name: 'Rocky', species: 'dog', breed: 'Boxer', age: 8, gender: 'male', size: 'large', color: 'Fawn', weight: 65,
+      description: 'Rocky is a senior Boxer with a big heart who enjoys short walks and long naps.',
+      spayed_neutered: true, dietary_needs: 'Senior formula dry food.',
+      behavior_notes: 'Gentle and relaxed. Good with older children.', special_care: 'Daily joint supplement. Avoid long runs.' },
+    { name: 'Cleo', species: 'cat', breed: 'Maine Coon', age: 3, gender: 'female', size: 'medium', color: 'Brown tabby', weight: 13,
+      description: 'Cleo is a fluffy Maine Coon who loves feather toys.',
+      spayed_neutered: true, behavior_notes: 'Playful and gets along with other cats.', special_care: 'Brush her long coat 2-3 times a week.' },
+    { name: 'Oliver', species: 'cat', breed: 'Tabby', age: 0, gender: 'male', size: 'small', color: 'Orange tabby', weight: 3,
+      description: 'Oliver is a 4-month-old kitten full of energy and curiosity.',
+      spayed_neutered: false, dietary_needs: 'Kitten food four times daily.',
+      behavior_notes: 'Very playful. Would love a feline friend.', special_care: 'Must be neutered at 6 months (included in adoption fee).' },
+    { name: 'Pepper', species: 'rabbit', breed: 'Holland Lop', age: 2, gender: 'female', size: 'small', color: 'Black and white', weight: 4,
+      description: 'Pepper is a curious lop-eared bunny who loves to explore.',
+      spayed_neutered: true, dietary_needs: 'Unlimited timothy hay, fresh leafy greens and a small portion of pellets.',
+      behavior_notes: 'Shy at first, then very affectionate.', special_care: 'Needs a large indoor pen and daily time out to exercise.' },
+    { name: 'Biscuit', species: 'dog', breed: 'Chihuahua', age: 10, gender: 'male', size: 'small', color: 'Tan', weight: 6,
+      description: 'Biscuit is a little senior gentleman who loves blankets and quiet company.',
+      spayed_neutered: true, dietary_needs: 'Soft, dental-friendly food.',
+      behavior_notes: 'Bonds closely with one person. Best in an adult-only home.', special_care: 'Needs a sweater in cold weather.' },
+    { name: 'Shadow', species: 'cat', breed: 'Bombay', age: 4, gender: 'male', size: 'medium', color: 'Black', weight: 12,
+      description: 'Shadow is a sleek, confident cat who follows his people from room to room.', status: 'adopted',
+      spayed_neutered: true, behavior_notes: 'Outgoing and good with dogs.' },
   ];
-  const animals = {};
-  for (const { daysAgo, ...animal } of animalData) {
-    animals[animal.name] = await prisma.animal.create({
-      data: { ...animal, intake_date: daysFromNow(-daysAgo) },
+
+  const animals = {}; // look up animals by name below
+  for (const [index, data] of animalData.entries()) {
+    animals[data.name] = await prisma.animal.create({
+      data: { ...data, photo_url: `/animals/${data.name.toLowerCase()}.jpg`, intake_date: daysFromNow(-90 + index * 5) },
     });
   }
-  // One archived animal (FR-29): hidden from active lists, kept for history
-  await prisma.animal.create({
-    data: { name: 'Buddy', species: 'Dog', breed: 'Poodle Mix', age: 8, sex: 'Male', color: 'Gray', intake_type: 'Stray', status: 'adopted', is_archived: true, intake_date: daysFromNow(-400) },
-  });
 
-  // ─────────────── HEALTH RECORDS (FR-10, FR-11, FR-37) ───────────────
-  await prisma.animalHealthRecord.createMany({
-    data: [
-      { animal_id: animals.Milo.animal_id, recorded_by: vet.user_id, record_type: 'medical', record_date: daysFromNow(-6), notes: 'Upper respiratory infection. Started 10-day course of antibiotics.', medical_alert: true, condition_severity: 'moderate' },
-      { animal_id: animals.Max.animal_id, recorded_by: staff.user_id, record_type: 'behavioral', record_date: daysFromNow(-20), notes: 'Friendly with people and other dogs. Pulls on leash.' },
-      { animal_id: animals.Charlie.animal_id, recorded_by: vet.user_id, record_type: 'medical', record_date: daysFromNow(-12), notes: 'Intake exam: healthy, slightly overweight. Recommend diet food.' },
-      { animal_id: animals.Rocky.animal_id, recorded_by: vet.user_id, record_type: 'medical', record_date: daysFromNow(-40), notes: 'Allergic to chicken-based food.', medical_alert: true, condition_severity: 'high' },
-    ],
-  });
-
-  // ─────────────── VACCINATIONS (FR-32) ───────────────
-  await prisma.vaccination.createMany({
-    data: [
-      { animal_id: animals.Max.animal_id, administered_by: vet.user_id, vaccine_name: 'Rabies', vaccination_date: daysFromNow(-28), next_due_date: daysFromNow(337) },
-      { animal_id: animals.Max.animal_id, administered_by: vet.user_id, vaccine_name: 'DHPP', vaccination_date: daysFromNow(-28), next_due_date: daysFromNow(5) },
-      { animal_id: animals.Luna.animal_id, administered_by: vet.user_id, vaccine_name: 'FVRCP', vaccination_date: daysFromNow(-55), next_due_date: daysFromNow(310) },
-      { animal_id: animals.Charlie.animal_id, administered_by: vet.user_id, vaccine_name: 'Rabies', vaccination_date: daysFromNow(-370), next_due_date: daysFromNow(-5) },
-      { animal_id: animals.Bella.animal_id, administered_by: vet.user_id, vaccine_name: 'DHPP', vaccination_date: daysFromNow(-20), next_due_date: daysFromNow(345) },
-    ],
-  });
-
-  // ─────────────── ANIMAL CARE RECORDS (FR-20) ───────────────
-  await prisma.animalCareRecord.createMany({
-    data: [
-      { animal_id: animals.Max.animal_id, performed_by: volunteer.user_id, care_type: 'feeding', performed_at: daysFromNow(0, 8), notes: 'Ate full portion.' },
-      { animal_id: animals.Milo.animal_id, performed_by: staff.user_id, care_type: 'medical_procedure', performed_at: daysFromNow(0, 8, 30), notes: 'Morning antibiotic given.' },
-      { animal_id: animals.Daisy.animal_id, performed_by: volunteer.user_id, care_type: 'feeding', performed_at: daysFromNow(0, 9) },
-    ],
-  });
-
-  // ─────────────── ADOPTIONS (FR-14, FR-15, FR-17) ───────────────
-  await prisma.adoptionApplication.create({
-    data: { animal_id: animals.Bella.animal_id, applicant_id: adopter.user_id, address: '123 Elm St, Springfield, MO', num_adults: 2, num_children: 1, housing_type: 'House', landlord_approval: null, pet_experience: 'Had a Golden Retriever for 12 years.', application_status: 'pending', submitted_at: daysFromNow(-3) },
-  });
-  await prisma.adoptionApplication.create({
-    data: { animal_id: animals.Charlie.animal_id, applicant_id: taylor.user_id, address: '45 Oak Ave, Springfield, MO', num_adults: 1, num_children: 0, housing_type: 'Apartment', landlord_approval: true, pet_experience: 'First dog, grew up with beagles.', application_status: 'pending', submitted_at: daysFromNow(-1) },
-  });
-  // Luna: approved and completed, so Demo Adopter has history (FR-30)
-  const lunaApp = await prisma.adoptionApplication.create({
-    data: { animal_id: animals.Luna.animal_id, applicant_id: adopter.user_id, reviewed_by: staff.user_id, address: '123 Elm St, Springfield, MO', num_adults: 2, num_children: 1, housing_type: 'House', pet_experience: 'Currently own one cat.', application_status: 'approved', submitted_at: daysFromNow(-20), reviewed_at: daysFromNow(-18) },
-  });
-  await prisma.adoption.create({
-    data: { application_id: lunaApp.application_id, completed_by: staff.user_id, adoption_date: daysFromNow(-15), adoption_fee: 75 },
-  });
-
-  // ─────────────── APPOINTMENTS (FR-12, FR-16) and EVENTS (FR-18) ───────────────
-  await prisma.appointment.createMany({
-    data: [
-      { animal_id: animals.Max.animal_id, veterinarian_id: vet.user_id, appointment_type: 'vet', appointment_date: daysFromNow(0, 10), comments: 'DHPP booster check' },
-      { animal_id: animals.Bella.animal_id, user_id: adopter.user_id, appointment_type: 'adoption_meeting', appointment_date: daysFromNow(0, 14), comments: 'Meet and greet with family' },
-      { animal_id: animals.Daisy.animal_id, appointment_type: 'grooming', appointment_date: daysFromNow(0, 15, 30) },
-      { animal_id: animals.Pepper.animal_id, appointment_type: 'other', appointment_date: daysFromNow(0, 16, 15), comments: 'Intake check-in' },
-      { animal_id: animals.Milo.animal_id, veterinarian_id: vet.user_id, appointment_type: 'vet', appointment_date: daysFromNow(1, 11), comments: 'Respiratory follow-up' },
-    ],
-  });
-  await prisma.shelterEvent.createMany({
-    data: [
-      { created_by: admin.user_id, event_title: 'Volunteer Orientation', description: 'Training for new volunteers', start_time: daysFromNow(3, 18), end_time: daysFromNow(3, 20) },
-      { created_by: staff.user_id, event_title: 'Weekend Adoption Fair', description: 'Adoption event at the Springfield park', start_time: daysFromNow(10, 10), end_time: daysFromNow(10, 16) },
-    ],
-  });
-
-  // ─────────────── INVENTORY (FR-22, FR-24) ───────────────
-  await prisma.inventoryItem.createMany({
-    data: [
-      { item_name: 'Dog Food (40 lb bag)', category: 'Food', quantity: 2, minimum_quantity: 10, description: 'Adult dry dog food' },
-      { item_name: 'Cat Litter (25 lb)', category: 'Supplies', quantity: 3, minimum_quantity: 8 },
-      { item_name: 'Syringes (box of 100)', category: 'Medical', quantity: 12, minimum_quantity: 5, expiration_date: daysFromNow(14) },
-      { item_name: 'Rabies Vaccine (dose)', category: 'Medical', quantity: 25, minimum_quantity: 10, expiration_date: daysFromNow(120) },
-      { item_name: 'Cat Food (can)', category: 'Food', quantity: 40, minimum_quantity: 15 },
-      { item_name: 'Disinfectant (gallon)', category: 'Cleaning', quantity: 12, minimum_quantity: 5 },
-    ],
-  });
-
-  // ─────────────── NOTIFICATIONS (FR-21) and ACTIVITY LOGS (FR-28) ───────────────
-  await prisma.notification.createMany({
-    data: [
-      { recipient_id: staff.user_id, notification_type: 'application_update', message: 'New adoption application submitted for Charlie' },
-      { recipient_id: staff.user_id, notification_type: 'inventory_alert', message: 'Dog Food (40 lb bag) is below minimum (2 left)' },
-      { recipient_id: vet.user_id, notification_type: 'medical_alert', message: 'DHPP vaccine for Max is due in 5 days' },
-      { recipient_id: adopter.user_id, notification_type: 'application_update', message: 'Your adoption application for Luna was approved!', is_read: true },
-    ],
-  });
-  await prisma.activityLog.createMany({
-    data: [
-      { user_id: staff.user_id, action_type: 'create', entity_type: 'Animal', entity_id: animals.Pepper.animal_id, description: 'Registered new animal: Pepper', created_at: daysFromNow(0, 8) },
-      { user_id: staff.user_id, action_type: 'update', entity_type: 'AdoptionApplication', entity_id: lunaApp.application_id, description: 'Approved adoption application for Luna', created_at: daysFromNow(-18) },
-      { user_id: admin.user_id, action_type: 'login', description: 'Admin logged in', created_at: daysFromNow(0, 7, 45) },
-    ],
-  });
-
-  // ─────────────── FOSTER CARE (FR-33, FR-34, FR-35) ───────────────
-  await prisma.fosterApplication.createMany({
-    data: [
-      { applicant_id: michael.user_id, animal_id: animals.Max.animal_id, housing_details: 'House with fenced yard', availability: 'Weekends', application_status: 'approved', submitted_at: daysFromNow(-10), reviewed_at: daysFromNow(-8) },
-      { applicant_id: priya.user_id, animal_id: animals.Daisy.animal_id, housing_details: 'Apartment, pets allowed', availability: 'Evenings', application_status: 'pending', submitted_at: daysFromNow(-2) },
-      { applicant_id: tom.user_id, animal_id: animals.Charlie.animal_id, housing_details: 'House, no other pets', availability: 'Full-time', application_status: 'under_review', submitted_at: daysFromNow(-4) },
-      { applicant_id: foster.user_id, animal_id: animals.Pepper.animal_id, housing_details: 'House with large yard', availability: 'Full-time', application_status: 'pending', submitted_at: daysFromNow(0, 8) },
-    ],
-  });
-  const homeData = [
-    { parent: sarah, address: '10 Maple Dr, Springfield, MO', capacity: 3, approval_status: 'approved' },
-    { parent: emily, address: '22 Birch Ln, Springfield, MO', capacity: 2, approval_status: 'approved' },
-    { parent: robert, address: '7 Cedar Ct, Springfield, MO', capacity: 4, approval_status: 'approved' },
-    { parent: maria, address: '91 Pine St, Springfield, MO', capacity: 2, approval_status: 'pending' },
-    { parent: foster, address: '300 Demo Rd, Springfield, MO', capacity: 2, approval_status: 'approved' },
-  ];
-  const homes = {};
-  for (const { parent, ...home } of homeData) {
-    homes[parent.full_name] = await prisma.fosterHome.create({
-      data: { ...home, foster_parent_id: parent.user_id },
-    });
+  // Vaccinations
+  const vaccinesBySpecies = {
+    dog: ['Rabies', 'DHPP', 'Bordetella'],
+    cat: ['Rabies', 'FVRCP'],
+    rabbit: ['RHDV2'],
+  };
+  for (const animal of Object.values(animals)) {
+    const vaccines = animal.age === 0 ? ['FVRCP'] : vaccinesBySpecies[animal.species];
+    for (const vaccine_name of vaccines) {
+      await prisma.vaccination.create({
+        data: {
+          animal_id: animal.animal_id,
+          vaccine_name,
+          vaccination_date: daysFromNow(-60),
+          next_due_date: animal.age === 0 ? daysFromNow(21) : daysFromNow(305),
+        },
+      });
+    }
   }
-  await prisma.fosterPlacement.createMany({
-    data: [
-      { animal_id: animals.Rocky.animal_id, foster_home_id: homes['Sarah Johnson'].foster_home_id, start_date: daysFromNow(-30), expected_end_date: daysFromNow(10) },
-      { animal_id: animals.Cleo.animal_id, foster_home_id: homes['Emily Davis'].foster_home_id, start_date: daysFromNow(-25), expected_end_date: daysFromNow(15) },
-      { animal_id: animals.Oliver.animal_id, foster_home_id: homes['Robert Chen'].foster_home_id, start_date: daysFromNow(-40), expected_end_date: daysFromNow(2), notes: 'Return due soon' },
-      // A finished placement, to show foster history (FR-34, FR-38)
-      { animal_id: animals.Max.animal_id, foster_home_id: homes['Sarah Johnson'].foster_home_id, start_date: daysFromNow(-28), return_date: daysFromNow(-21), return_reason: 'Foster period completed', placement_status: 'returned' },
-    ],
-  });
 
-  // ─────────────── VOLUNTEERS (FR-36, FR-39, FR-40) ───────────────
-  const profileData = [
-    { user: john, skills: 'Animal Care', interests: 'Dogs', availability: 'Mon, Wed, Fri 9:00 AM - 12:00 PM' },
-    { user: emma, skills: 'Cleaning', interests: 'Cats', availability: 'Tue, Thu 1:00 PM - 4:00 PM' },
-    { user: david, skills: 'Dog Walking', interests: 'Dogs, Training', availability: 'Mon - Fri 10:00 AM - 1:00 PM' },
-    { user: ana, skills: 'Events', interests: 'Adoption events', availability: 'Weekends', volunteer_status: 'inactive' },
-    { user: volunteer, skills: 'Animal Care', interests: 'All animals', availability: 'Weekends' },
-  ];
-  const profiles = {};
-  for (const { user, ...profile } of profileData) {
-    profiles[user.full_name] = await prisma.volunteerProfile.create({
-      data: { ...profile, user_id: user.user_id },
+  // Adoption applications
+  const application = (applicant, animal, extra) =>
+    prisma.adoptionApplication.create({
+      data: {
+        applicant_id: applicant.user_id,
+        animal_id: animal.animal_id,
+        phone: applicant.phone,
+        address: '123 Main St, Springfield, MO 65897',
+        housing_type: 'house',
+        own_or_rent: 'own',
+        has_yard: true,
+        num_adults: 2,
+        num_children: 0,
+        pet_experience: 'I have had dogs and cats for over 10 years.',
+        ...extra,
+      },
     });
-  }
-  const shift = (name, day, startH, endH, duties, extra = {}) => ({
-    volunteer_id: profiles[name].volunteer_id,
-    assigned_by: staff.user_id,
-    shift_date: daysFromNow(day, 0),
-    start_time: daysFromNow(day, Math.floor(startH), (startH % 1) * 60),
-    end_time: daysFromNow(day, Math.floor(endH), (endH % 1) * 60),
-    assigned_duties: duties,
-    ...extra,
+
+  await application(demoUser, animals.Bella, { submitted_at: daysFromNow(-3) });
+  await application(taylor, animals.Charlie, {
+    housing_type: 'apartment', own_or_rent: 'rent', landlord_approval: true, has_yard: false, num_children: 1,
+    pet_experience: 'First dog, but I grew up with German Shepherds.', submitted_at: daysFromNow(-2),
   });
-  await prisma.volunteerShift.createMany({
-    data: [
-      // Upcoming shifts (FR-39)
-      shift('Demo Volunteer', 0, 9, 12, 'Animal Care'),
-      shift('John Smith', 1, 9, 12, 'Animal Care'),
-      shift('Emma Brown', 2, 13, 16, 'Cleaning'),
-      shift('David Lee', 3, 10, 13, 'Dog Walking'),
-      // Completed shifts with logged hours (FR-36)
-      shift('John Smith', -2, 9, 12, 'Animal Care', { shift_status: 'completed', hours_worked: 3.0, activity_performed: 'Animal Care' }),
-      shift('Emma Brown', -1, 13, 16.5, 'Cleaning', { shift_status: 'completed', hours_worked: 3.5, activity_performed: 'Cleaning' }),
-      shift('David Lee', -3, 10, 13, 'Dog Walking', { shift_status: 'completed', hours_worked: 3.0, activity_performed: 'Dog Walking' }),
-    ],
+  await application(sarah, animals.Luna, {
+    application_status: 'approved', reviewed_by: admin.user_id, reviewed_at: daysFromNow(-20), submitted_at: daysFromNow(-25),
   });
-  // A staff shift (staff_user_id instead of volunteer_id)
-  await prisma.volunteerShift.create({
-    data: { staff_user_id: staff.user_id, assigned_by: admin.user_id, shift_date: daysFromNow(0, 0), start_time: daysFromNow(0, 8), end_time: daysFromNow(0, 16), assigned_duties: 'Front desk and intake' },
+  await application(emma, animals.Shadow, {
+    application_status: 'approved', reviewed_by: admin.user_id, reviewed_at: daysFromNow(-10), submitted_at: daysFromNow(-14),
+  });
+  await application(taylor, animals.Max, {
+    application_status: 'rejected', reviewed_by: admin.user_id, reviewed_at: daysFromNow(-5), submitted_at: daysFromNow(-8),
+    admin_notes: 'Max needs a home with a yard.', housing_type: 'apartment', own_or_rent: 'rent', has_yard: false,
   });
 
-  console.log('Seed complete: demo data loaded. All demo passwords: Demo123!');
+  // Favorites
+  for (const animal of [animals.Max, animals.Daisy, animals.Cleo]) {
+    await prisma.favorite.create({ data: { user_id: demoUser.user_id, animal_id: animal.animal_id } });
+  }
+  await prisma.favorite.create({ data: { user_id: taylor.user_id, animal_id: animals.Pepper.animal_id } });
+
+  // Volunteer applications
+  await prisma.volunteerApplication.create({
+    data: {
+      user_id: demoVolunteer.user_id, availability: 'Weekends and Tuesday evenings', interests: 'Dog walking, adoption events',
+      experience: 'Volunteered at a rescue in college.', reason: 'I love animals and want to help them find homes.',
+      application_status: 'approved', submitted_at: daysFromNow(-30), reviewed_at: daysFromNow(-28),
+    },
+  });
+  await prisma.volunteerApplication.create({
+    data: {
+      user_id: john.user_id, availability: 'Weekday mornings', interests: 'Cat socialization, cleaning',
+      reason: 'Recently retired and want to give back to the community.', submitted_at: daysFromNow(-1),
+    },
+  });
+  await prisma.volunteerApplication.create({
+    data: {
+      user_id: emma.user_id, availability: 'Saturdays', interests: 'Adoption events, photography',
+      experience: 'Amateur pet photographer.', reason: 'Good photos help animals get adopted faster.', submitted_at: daysFromNow(-2),
+    },
+  });
+
+  // Volunteer opportunities and schedule
+  const opportunityData = [
+    { title: 'Morning Dog Walking', description: 'Walk and exercise our dogs on the shelter trail.', location: 'Shelter dog yard', opportunity_date: daysFromNow(2), start_time: '08:00', end_time: '10:00', slots: 4 },
+    { title: 'Cat Socialization', description: 'Play with and brush our cats so they stay friendly and calm.', location: 'Cat room', opportunity_date: daysFromNow(3), start_time: '14:00', end_time: '16:00', slots: 3 },
+    { title: 'Kennel Cleaning Crew', description: 'Clean kennels and refresh bedding and water.', location: 'Dog kennels', opportunity_date: daysFromNow(4), start_time: '07:00', end_time: '09:00', slots: 5 },
+    { title: 'Weekend Adoption Event', description: 'Help visitors meet animals and answer questions at our adoption event.', location: 'Springfield Pet Supply parking lot', opportunity_date: daysFromNow(6), start_time: '10:00', end_time: '15:00', slots: 6 },
+    { title: 'Laundry & Supply Sorting', description: 'Wash towels and sort donated food and toys.', location: 'Supply room', opportunity_date: daysFromNow(8), start_time: '13:00', end_time: '15:00', slots: 2 },
+  ];
+  const opportunities = [];
+  for (const data of opportunityData) {
+    opportunities.push(await prisma.volunteerOpportunity.create({ data }));
+  }
+  // The demo volunteer is signed up for dog walking and the adoption event
+  for (const opportunity of [opportunities[0], opportunities[3]]) {
+    await prisma.volunteerSignup.create({ data: { opportunity_id: opportunity.opportunity_id, user_id: demoVolunteer.user_id } });
+  }
+
+  // Contact messages
+  await prisma.contactMessage.create({
+    data: { user_id: taylor.user_id, animal_id: animals.Max.animal_id, name: taylor.full_name, email: taylor.email,
+      subject: 'Question about Max', message: 'Is Max good with cats? I have one at home.', created_at: daysFromNow(-1) },
+  });
+  await prisma.contactMessage.create({
+    data: { name: 'Jordan Miles', email: 'jordan.miles@example.com', phone: '417-555-0150',
+      subject: 'Weekend hours', message: 'Are you open on Sundays for adoption visits?', is_read: true, created_at: daysFromNow(-4) },
+  });
+  await prisma.contactMessage.create({
+    data: { user_id: emma.user_id, animal_id: animals.Pepper.animal_id, name: emma.full_name, email: emma.email,
+      subject: 'Question about Pepper', message: 'What size pen does Pepper need?', created_at: daysFromNow(-2) },
+  });
+
+  console.log('Seed complete:', {
+    users: await prisma.user.count(),
+    animals: await prisma.animal.count(),
+    vaccinations: await prisma.vaccination.count(),
+    adoptionApplications: await prisma.adoptionApplication.count(),
+    favorites: await prisma.favorite.count(),
+    volunteerApplications: await prisma.volunteerApplication.count(),
+    volunteerOpportunities: await prisma.volunteerOpportunity.count(),
+    contactMessages: await prisma.contactMessage.count(),
+  });
 }
 
 main()
   .catch((error) => {
-    console.error('Seed failed:', error);
+    console.error(error);
     process.exit(1);
   })
   .finally(() => prisma.$disconnect());

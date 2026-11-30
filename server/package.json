@@ -1,13 +1,13 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "",
+  "description": "Animal Shelter Website API - CSC 448",
   "main": "src/index.js",
   "scripts": {
     "dev": "nodemon src/index.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Solomon Junnuri and Grace Akintoye",
   "license": "ISC",
   "type": "module",
   "dependencies": {

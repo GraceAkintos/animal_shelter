@@ -1,19 +1,21 @@
+/*
+ * File: server/src/index.js
+ * Starts the Express API server: sessions, routes and error handling.
+ */
 import 'dotenv/config';
 import express from 'express';
 import session from 'express-session';
 import prisma from './db.js';
 import authRoutes from './routes/auth.js';
-import userRoutes from './routes/users.js';
-import logRoutes from './routes/logs.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.set('trust proxy', 1); 
+app.set('trust proxy', 1); // needed for secure cookies when hosted behind Render's proxy
 app.use(express.json());
 
-// Sessions (FR-02, FR-03, NFR-03)
+// Sessions: keep users logged in between requests
 app.use(
   session({
     name: 'shelter.sid',
@@ -22,25 +24,25 @@ app.use(
     saveUninitialized: false, // don't create sessions for visitors who never log in
     rolling: true, // every request resets the 30-minute timer, so only inactive users are logged out
     cookie: {
-      httpOnly: true, 
+      httpOnly: true, // JavaScript in the browser can't read the cookie
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production', // HTTPS-only cookie on Render (NFR-02)
+      secure: process.env.NODE_ENV === 'production', // HTTPS-only cookie when hosted
       maxAge: 30 * 60 * 1000,
     },
   })
 );
 
-// Routes
+// Quick check that the server and database are working
 app.get('/api/health', async (req, res) => {
   const [animals, users] = await Promise.all([prisma.animal.count(), prisma.user.count()]);
   res.json({ status: 'ok', database: 'connected', animals, users, time: new Date().toISOString() });
 });
 
+// Routes
 app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/logs', logRoutes);
+// Later steps add: /api/animals, /api/favorites, /api/adoptions, /api/volunteers, /api/contact
 
-//Error handling (must come after all routes)
+// Error handling (must come after all routes)
 app.use('/api', notFound);
 app.use(errorHandler);
 
