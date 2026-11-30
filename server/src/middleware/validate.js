@@ -1,4 +1,7 @@
-// Shared helpers used by every route file.
+/*
+ * File: server/src/middleware/validate.js
+ * Shared helpers: input validation, HTTP errors, ID and date parsing.
+ */
 
 // Creates an error with an HTTP status. The error handler sends err.message to the user
 // for 4xx errors (user mistakes) and hides it for 5xx errors (server bugs).

@@ -1,4 +1,8 @@
-// Blocks the request unless someone is logged in (FR-02)
+/*
+ * File: server/src/middleware/auth.js
+ * requireLogin and requireRole: block users who aren't logged in or aren't admins.
+ */
+// Blocks the request unless someone is logged in
 export function requireLogin(req, res, next) {
   if (!req.session.user) {
     return res.status(401).json({ error: 'Please log in to continue' });
