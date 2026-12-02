@@ -7,6 +7,9 @@ import express from 'express';
 import session from 'express-session';
 import prisma from './db.js';
 import authRoutes from './routes/auth.js';
+import animalRoutes from './routes/animals.js';
+import favoriteRoutes from './routes/favorites.js';
+import { UPLOAD_DIR } from './middleware/upload.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 
 const app = express();
@@ -14,6 +17,9 @@ const PORT = process.env.PORT || 3000;
 
 app.set('trust proxy', 1); // needed for secure cookies when hosted behind Render's proxy
 app.use(express.json());
+
+// Uploaded animal photos are served as files
+app.use('/uploads', express.static(UPLOAD_DIR));
 
 // Sessions: keep users logged in between requests
 app.use(
@@ -40,7 +46,10 @@ app.get('/api/health', async (req, res) => {
 
 // Routes
 app.use('/api/auth', authRoutes);
-// Later steps add: /api/animals, /api/favorites, /api/adoptions, /api/volunteers, /api/contact
+app.use('/api/animals', animalRoutes);
+app.use('/api/favorites', favoriteRoutes);
+
+// Solomon adds: /api/adoptions, /api/volunteers, /api/contact, /api/admin
 
 // Error handling (must come after all routes)
 app.use('/api', notFound);
