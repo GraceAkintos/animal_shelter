@@ -2,7 +2,7 @@
  * File: client/src/context/AuthContext.jsx
  * Keeps track of who is logged in and shares it with every page (#1).
  */
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, startTransition, useContext, useEffect, useState } from 'react';
 import api from '../api';
 
 const AuthContext = createContext(null);
@@ -44,11 +44,17 @@ export function AuthProvider({ children }) {
     return res.data.user;
   }
 
-  async function logout() {
+  // goToLogin changes the page in the same update that clears the user, so React redraws once.
+  // Otherwise a login-protected page would redraw first, see no user, and redirect on its own.
+  // startTransition puts both changes at the same priority (React Router uses transitions for page changes).
+  async function logout(goToLogin) {
     try {
       await api.post('/auth/logout');
     } finally {
-      setUser(null); // log out on screen even if the server call failed
+      startTransition(() => {
+        goToLogin?.();
+        setUser(null); // log out on screen even if the server call failed
+      });
     }
   }
 

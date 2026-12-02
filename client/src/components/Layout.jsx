@@ -43,8 +43,7 @@ export default function Layout() {
 
   async function handleLogout() {
     closeMenu();
-    await logout();
-    navigate('/login', { state: { message: 'You have been logged out.' } });
+    await logout(() => navigate('/login', { state: { message: 'You have been logged out.' } }));
   }
 
   return (
