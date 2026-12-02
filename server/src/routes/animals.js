@@ -12,7 +12,7 @@ import { uploadPhoto, deleteUploadedPhoto } from '../middleware/upload.js';
 
 const router = Router();
 
-// ── Allowed values
+// Allowed values
 const SPECIES = ['dog', 'cat', 'rabbit', 'other'];
 const GENDERS = ['male', 'female'];
 const SIZES = ['small', 'medium', 'large'];
@@ -66,7 +66,7 @@ async function findAnimal(id) {
   return animal;
 }
 
-//Public routes
+// Public routes
 
 // GET /api/animals?search=&species=&breed=&age=&size=&gender=&status=
 // #3 + #4: list and filter. With no status filter, shows animals still looking for a home

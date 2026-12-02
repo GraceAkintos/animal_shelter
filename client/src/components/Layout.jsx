@@ -20,7 +20,10 @@ const USER_LINKS = [
   { to: '/my-applications', label: 'My Applications' },
 ];
 // Admins also see this
-const ADMIN_LINKS = [{ to: '/admin', label: 'Admin Dashboard' }];
+const ADMIN_LINKS = [
+  { to: '/admin', label: 'Admin Dashboard', end: true },
+  { to: '/admin/animals', label: 'Manage Animals' },
+];
 
 // Highlights the link for the current page. NavLink also adds aria-current="page" for screen readers.
 const navLinkClass = ({ isActive }) =>
