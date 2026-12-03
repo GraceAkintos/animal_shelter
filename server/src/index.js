@@ -14,6 +14,8 @@ import animalRoutes from './routes/animals.js';
 import favoriteRoutes from './routes/favorites.js';
 import { UPLOAD_DIR } from './middleware/upload.js';
 import { notFound, errorHandler } from './middleware/errors.js';
+import adoptionRoutes from './routes/adoptions.js';
+import volunteerRoutes from './routes/volunteers.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -51,10 +53,10 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/animals', animalRoutes);
 app.use('/api/favorites', favoriteRoutes);
-app.use('/api/adoptions', adoptionRoutes);
 
 // Solomon adds: /api/adoptions, /api/volunteers, /api/contact, /api/admin
-import adoptionRoutes from './routes/adoptions.js';
+app.use('/api/adoptions', adoptionRoutes);
+app.use('/api/volunteers', volunteerRoutes);
 
 // Error handling (must come after all routes)
 app.use('/api', notFound);
