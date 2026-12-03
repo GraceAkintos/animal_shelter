@@ -16,6 +16,8 @@ import { UPLOAD_DIR } from './middleware/upload.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import adoptionRoutes from './routes/adoptions.js';
 import volunteerRoutes from './routes/volunteers.js';
+import contactRoutes from './routes/contact.js';
+import adminRoutes from './routes/admin.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -57,6 +59,8 @@ app.use('/api/favorites', favoriteRoutes);
 // Solomon adds: /api/adoptions, /api/volunteers, /api/contact, /api/admin
 app.use('/api/adoptions', adoptionRoutes);
 app.use('/api/volunteers', volunteerRoutes);
+app.use('/api/contact', contactRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Error handling (must come after all routes)
 app.use('/api', notFound);
