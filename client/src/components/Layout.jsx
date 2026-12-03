@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/components/Layout.jsx
  * Header navigation and footer shown on every page (#8 contact details and hours, #9 navigation).
  */
@@ -121,7 +123,7 @@ export default function Layout() {
 
       {/* Footer: location, hours and social links on every page (#8) */}
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 text-sm md:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 text-center text-sm md:grid-cols-3">
           <div>
             <h2 className="mb-2 font-semibold text-slate-800">Visit us</h2>
             <address className="space-y-1 not-italic text-slate-600">
@@ -131,10 +133,10 @@ export default function Layout() {
             </address>
           </div>
           <div>
-            <h2 className="mb-2 font-semibold text-slate-800">Opening hours</h2>
+            <h2 className="mb-2 font-semibold text-slate-800">Operating hours</h2>
             <dl className="space-y-1 text-slate-600">
               {SHELTER.hours.map((row) => (
-                <div key={row.days} className="flex justify-between gap-4">
+                <div key={row.days} className="flex flex-wrap justify-center gap-x-4 gap-y-1">
                   <dt>{row.days}</dt>
                   <dd>{row.time}</dd>
                 </div>

@@ -1,7 +1,10 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/App.jsx
- * Every page's URL. All pages render inside the Layout (header + footer).
+ * Defines application routes within the shared layout.
  */
+
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
@@ -15,6 +18,9 @@ import AnimalProfile from './pages/AnimalProfile';
 import Favorites from './pages/Favorites';
 import AdminAnimals from './pages/admin/AdminAnimals';
 import AnimalForm from './pages/admin/AnimalForm';
+import MyApplications from './pages/MyApplications';
+import AdoptionForm from './pages/AdoptionForm';
+import AdminApplications from './pages/admin/AdminApplications';
 
 export default function App() {
   return (
@@ -36,6 +42,10 @@ export default function App() {
             <Route path="admin/animals/:id/edit" element={<RequireRole roles={['admin']}><AnimalForm key="edit" /></RequireRole>} />
 
             {/* Solomon's routes (adoption, volunteer, contact, admin dashboard) */}
+            <Route path="my-applications" element={<RequireRole><MyApplications /></RequireRole>} />
+            <Route path="adopt/:animalId" element={<RequireRole><AdoptionForm /></RequireRole>} />
+            <Route path="admin/applications" element={<RequireRole roles={['admin']}><AdminApplications /></RequireRole> }
+/>
 
             {/* Examples of protected pages:
                 <Route path="profile" element={<RequireRole><Profile /></RequireRole>} />
