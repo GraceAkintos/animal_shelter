@@ -1,7 +1,10 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: server/src/index.js
- * Starts the Express API server: sessions, routes and error handling.
+ * Starts the Express API server with sessions, routes, and error handling.
  */
+
 import 'dotenv/config';
 import express from 'express';
 import session from 'express-session';
@@ -48,8 +51,10 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/animals', animalRoutes);
 app.use('/api/favorites', favoriteRoutes);
+app.use('/api/adoptions', adoptionRoutes);
 
 // Solomon adds: /api/adoptions, /api/volunteers, /api/contact, /api/admin
+import adoptionRoutes from './routes/adoptions.js';
 
 // Error handling (must come after all routes)
 app.use('/api', notFound);
