@@ -5,6 +5,8 @@
   "main": "src/index.js",
   "scripts": {
     "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "start:demo": "node scripts/start-demo.mjs",
     "test": "node --test tests/api.test.js"
   },
   "keywords": [],

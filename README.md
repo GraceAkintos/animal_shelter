@@ -16,6 +16,56 @@ manage animals, applications, opportunities, and messages through a dashboard.
 The React/Vite frontend is in `client/`. The Express API and Prisma/SQLite
 database are in `server/`.
 
+## Hosted class demo
+
+The Render demo URL will be added here after the first successful deployment.
+The hosted site runs in a browser without local installation. Use the
+[demo accounts](#demo-accounts) and [testing walkthrough](#suggested-testing-walkthrough)
+below.
+
+The free service may take about a minute to wake after inactivity. Wait for the
+application to load before signing in. This is a disposable seeded demo: every
+server startup restores the demo accounts, 12 animals, and upcoming volunteer
+opportunities. New accounts, submissions, edits, sessions, and uploaded photos are
+temporary. Bundled animal photos remain available after resets.
+
+### Deploying through the Render website
+
+Create a **Web Service** in Render and connect this GitHub repository. After the
+hosting changes are merged, select the **main** branch and use:
+
+| Setting | Value |
+| --- | --- |
+| Language | Node |
+| Instance type | Free |
+| Root directory | Leave blank (repository root) |
+| Build command | See below |
+| Start command | node server/scripts/start-demo.mjs |
+| Health check path | /api/health |
+
+Build command:
+
+```bash
+cd server && npm ci --include=dev && npx prisma generate && cd ../client && npm ci --include=dev && npm run build
+```
+
+Set these environment variables in Render:
+
+| Variable | Value |
+| --- | --- |
+| NODE_VERSION | 24.21.0 |
+| NODE_ENV | production |
+| DATABASE_URL | file:/tmp/animal-shelter-demo/demo.db |
+| SESSION_SECRET | A random value generated with openssl rand -hex 32 |
+
+Deploy, open the assigned HTTPS URL, and check the demo logins, animal photos,
+page refreshes, and main workflows. Add the verified URL to this README, the final
+report, and the submission.
+
+The demo start script applies migrations and seeds a dedicated temporary database
+before Express serves both the frontend and API. Normal local development
+continues to use the setup below and its separate database.
+
 ## Tech stack
 
 - **Frontend:** React 19, Vite, Tailwind CSS 4, React Router 7, and Axios.
