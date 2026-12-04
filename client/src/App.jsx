@@ -21,6 +21,8 @@ import AnimalForm from './pages/admin/AnimalForm';
 import MyApplications from './pages/MyApplications';
 import AdoptionForm from './pages/AdoptionForm';
 import AdminApplications from './pages/admin/AdminApplications';
+import Volunteer from './pages/Volunteer';
+import AdminVolunteers from './pages/admin/AdminVolunteers';
 
 export default function App() {
   return (
@@ -44,12 +46,9 @@ export default function App() {
             {/* Solomon's routes (adoption, volunteer, contact, admin dashboard) */}
             <Route path="my-applications" element={<RequireRole><MyApplications /></RequireRole>} />
             <Route path="adopt/:animalId" element={<RequireRole><AdoptionForm /></RequireRole>} />
-            <Route path="admin/applications" element={<RequireRole roles={['admin']}><AdminApplications /></RequireRole> }
-/>
-
-            {/* Examples of protected pages:
-                <Route path="profile" element={<RequireRole><Profile /></RequireRole>} />
-                <Route path="admin/animals" element={<RequireRole roles={['admin']}><AdminAnimals /></RequireRole>} /> */}
+            <Route path="admin/applications" element={<RequireRole roles={['admin']}><AdminApplications /></RequireRole> } />
+            <Route path="volunteer" element={<Volunteer />} />
+            <Route path="admin/volunteers" element={ <RequireRole roles={['admin']}><AdminVolunteers /></RequireRole>} />
 
             <Route path="*" element={<NotFound />} />
           </Route>
