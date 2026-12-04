@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/vite.config.js
  * Vite settings: React, Tailwind, and the dev proxy to the Express API.
  */

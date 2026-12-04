@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/hooks/useFavorites.js
  * Loads the logged-in user's favorite animals and lets any page save or unsave one (#1).
  * A "hook" is a reusable piece of React logic: any page can call useFavorites().

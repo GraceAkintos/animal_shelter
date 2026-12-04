@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/components/RequireRole.jsx
  * Wraps pages that need a login, and optionally the admin role.
  *   <RequireRole>...</RequireRole>: any logged-in user

@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/context/AuthContext.jsx
  * Keeps track of who is logged in and shares it with every page (#1).
  */

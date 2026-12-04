@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: server/src/routes/auth.js
  * Requirement #1: register, log in, log out, and manage your profile.
  */

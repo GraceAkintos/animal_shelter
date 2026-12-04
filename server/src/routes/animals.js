@@ -1,8 +1,10 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: server/src/routes/animals.js
- * #3 listing and profiles, #4 search and filtering, #7 medical and care info,
- * #5 admin add/edit/remove animals, update status, photos and vaccinations.
+ * Lists and manages animals, photos, vaccinations, and adoption statuses.
  */
+
 import { Router } from 'express';
 import { z } from 'zod';
 import prisma from '../db.js';
@@ -66,6 +68,39 @@ async function findAnimal(id) {
   return animal;
 }
 
+// Both animal edit endpoints must keep pending applications consistent with the status.
+async function updateAnimal(animal_id, data, reviewed_by) {
+  return prisma.$transaction(async (tx) => {
+    if (data.status === 'available') {
+      const pendingCount = await tx.adoptionApplication.count({
+        where: { animal_id, application_status: 'pending' },
+      });
+      if (pendingCount > 0) {
+        throw httpError(
+          409,
+          'This animal has pending adoption applications. Review them before marking it available'
+        );
+      }
+    }
+
+    const animal = await tx.animal.update({ where: { animal_id }, data });
+
+    if (data.status === 'adopted') {
+      await tx.adoptionApplication.updateMany({
+        where: { animal_id, application_status: 'pending' },
+        data: {
+          application_status: 'rejected',
+          admin_notes: 'Animal marked adopted by an administrator',
+          reviewed_by,
+          reviewed_at: new Date(),
+        },
+      });
+    }
+
+    return animal;
+  });
+}
+
 // Public routes
 
 // GET /api/animals?search=&species=&breed=&age=&size=&gender=&status=
@@ -83,7 +118,12 @@ router.get('/', async (req, res) => {
   if (breed) where.breed = { contains: breed };
   if (gender) where.gender = gender;
   if (size) where.size = size;
-  if (AGE_GROUPS[age]) where.age = AGE_GROUPS[age];
+  if (age !== undefined && age !== '') {
+    if (typeof age !== 'string' || !Object.hasOwn(AGE_GROUPS, age)) {
+      throw httpError(400, 'Age must be baby, young, adult, or senior');
+    }
+    where.age = AGE_GROUPS[age];
+  }
 
   if (STATUSES.includes(status)) where.status = status;
   else if (status !== 'all') where.status = { not: 'adopted' };
@@ -112,19 +152,21 @@ router.post('/', requireRole('admin'), validate(animalSchema), async (req, res) 
 
 // PUT /api/animals/:id: edit an animal (the form sends every field)
 router.put('/:id', requireRole('admin'), validate(animalSchema), async (req, res) => {
-  const animal = await prisma.animal.update({
-    where: { animal_id: parseId(req.params.id) }, // missing id -> P2025 -> 404
-    data: { ...req.body, weight: req.body.weight ?? null }, // a cleared weight field is saved as empty
-  });
+  const animal = await updateAnimal(
+    parseId(req.params.id),
+    { ...req.body, weight: req.body.weight ?? null },
+    req.session.user.id
+  );
   res.json({ message: `${animal.name} was updated`, animal });
 });
 
 // PATCH /api/animals/:id/status: quick status change (track and update adoption statuses)
 router.patch('/:id/status', requireRole('admin'), validate(statusSchema), async (req, res) => {
-  const animal = await prisma.animal.update({
-    where: { animal_id: parseId(req.params.id) },
-    data: { status: req.body.status },
-  });
+  const animal = await updateAnimal(
+    parseId(req.params.id),
+    { status: req.body.status },
+    req.session.user.id
+  );
   res.json({ message: `${animal.name} is now ${animal.status}`, animal });
 });
 

@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/pages/AnimalProfile.jsx
  * One animal's full profile (#3) with medical and care information (#7),
  * plus links to adopt (#6), ask a question (#8) and save as a favorite (#1).
