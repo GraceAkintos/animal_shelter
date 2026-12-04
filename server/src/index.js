@@ -8,6 +8,9 @@
 import 'dotenv/config';
 import express from 'express';
 import session from 'express-session';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import prisma from './db.js';
 import authRoutes from './routes/auth.js';
 import animalRoutes from './routes/animals.js';
@@ -26,7 +29,7 @@ app.set('trust proxy', 1); // needed for secure cookies when hosted behind Rende
 app.use(express.json());
 
 // Uploaded animal photos are served as files
-app.use('/uploads', express.static(UPLOAD_DIR));
+app.use('/uploads', express.static(UPLOAD_DIR), notFound);
 
 // Sessions: keep users logged in between requests
 app.use(
@@ -60,8 +63,33 @@ app.use('/api/volunteers', volunteerRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/admin', adminRoutes);
 
-// Error handling (must come after all routes)
+// Unknown API endpoints must return JSON instead of the React HTML page.
 app.use('/api', notFound);
+
+// Render serves the built frontend and API together on one origin.
+if (process.env.NODE_ENV === 'production') {
+  const clientDist = fileURLToPath(new URL('../../client/dist/', import.meta.url));
+  const indexFile = path.join(clientDist, 'index.html');
+  if (!existsSync(indexFile)) {
+    throw new Error('Frontend build missing. Run npm run build in client before production startup.');
+  }
+  app.use(express.static(clientDist));
+  // Express 5 requires a named wildcard; braces also match the home page.
+  app.get('/{*page}', (req, res, next) => {
+    if (path.extname(req.path)) return next();
+    res.sendFile(indexFile);
+  });
+}
+
+// Error handling comes after API and frontend routes.
+app.use(notFound);
 app.use(errorHandler);
 
-app.listen(PORT, () => console.log(`API running at http://localhost:${PORT}`));
+app.listen(PORT, '0.0.0.0', (error) => {
+  if (error) {
+    console.error('Unable to start the server:', error);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('App running at http://localhost:' + PORT);
+});
