@@ -23,6 +23,8 @@ import AdoptionForm from './pages/AdoptionForm';
 import AdminApplications from './pages/admin/AdminApplications';
 import Volunteer from './pages/Volunteer';
 import AdminVolunteers from './pages/admin/AdminVolunteers';
+import Contact from './pages/Contact';
+import AdminMessages from './pages/admin/AdminMessages';
 
 export default function App() {
   return (
@@ -44,6 +46,8 @@ export default function App() {
             <Route path="admin/animals/:id/edit" element={<RequireRole roles={['admin']}><AnimalForm key="edit" /></RequireRole>} />
 
             {/* Solomon's routes (adoption, volunteer, contact, admin dashboard) */}
+            <Route path="contact" element={<Contact />} />
+            <Route path="admin/messages" element={<RequireRole roles={['admin']}><AdminMessages /></RequireRole>} />
             <Route path="my-applications" element={<RequireRole><MyApplications /></RequireRole>} />
             <Route path="adopt/:animalId" element={<RequireRole><AdoptionForm /></RequireRole>} />
             <Route path="admin/applications" element={<RequireRole roles={['admin']}><AdminApplications /></RequireRole> } />
