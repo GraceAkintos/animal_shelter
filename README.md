@@ -129,6 +129,19 @@ credentials unchanged.
 
 ## Quick checks
 
+The requested requirements-mapped cases and expected results are in
+[TEST_CASES.md](TEST_CASES.md). To run the automated API suite, from the repository
+root:
+
+```bash
+cd server
+npm test
+```
+
+Tests start their own API and use a temporary database and upload folder, leaving
+normal demo data untouched. Browser/layout/keyboard checks are listed separately
+in the test-case document.
+
 With the API running:
 
 ```bash
