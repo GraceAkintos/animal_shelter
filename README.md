@@ -18,7 +18,7 @@ database are in `server/`.
 
 ## Hosted class demo
 
-The Render demo URL will be added here after the first successful deployment.
+The Render demo URL: https://animal-shelter-demo.onrender.com
 The hosted site runs in a browser without local installation. Use the
 [demo accounts](#demo-accounts) and [testing walkthrough](#suggested-testing-walkthrough)
 below.
