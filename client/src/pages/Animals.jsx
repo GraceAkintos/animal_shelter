@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/pages/Animals.jsx
  * Public animal listing (#3) with search and filters (#4). No login needed.
  * Filters live in the URL (/animals?species=dog&size=large), so results can be bookmarked or shared

@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/pages/admin/AnimalForm.jsx
  * Admin: add a new animal or edit an existing one, upload its photo,
  * and manage its vaccinations (#5, #3, #7). The same page handles both

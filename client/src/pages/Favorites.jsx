@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/pages/Favorites.jsx
  * The logged-in user's saved animals (#1).
  */

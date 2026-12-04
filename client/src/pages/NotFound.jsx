@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/pages/NotFound.jsx
  * Shown for any URL that doesn't match a page.
  */

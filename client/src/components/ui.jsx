@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/components/ui.jsx
  * Small reusable building blocks so every page looks and behaves the same (#9).
  */

@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/animalOptions.js
  * Dropdown choices and display helpers shared by every animal page (#3, #4).
  * The values match the lists the server accepts in server/src/routes/animals.js.

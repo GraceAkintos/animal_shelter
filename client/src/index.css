@@ -1,5 +1,8 @@
 /*
- * File: client/src/index.css - loads Tailwind and sets page-wide defaults
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
+ * File: client/src/index.css
+ * Loads Tailwind and sets page-wide defaults.
  */
 @import "tailwindcss";
 

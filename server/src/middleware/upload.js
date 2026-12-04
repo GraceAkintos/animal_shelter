@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: server/src/middleware/upload.js
  * Receives animal photo uploads (#3, #5) and saves them in server/uploads/.
  */

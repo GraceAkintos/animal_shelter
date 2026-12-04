@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: server/src/middleware/auth.js
  * requireLogin and requireRole: block users who aren't logged in or aren't admins.
  */

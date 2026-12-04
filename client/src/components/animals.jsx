@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/components/animals.jsx
  * Reusable animal pieces: photo, status badge, favorite button and listing card (#1, #3).
  */

@@ -1,4 +1,6 @@
 /*
+ * Animal Shelter Website - CSC 448 Programming Assignment #2
+ * Authors: Solomon Junnuri and Grace Akintoye
  * File: client/src/shelterInfo.js
  * Shelter contact details, hours and social links, kept in one place so the footer,
  * home page and contact page always show the same information.
