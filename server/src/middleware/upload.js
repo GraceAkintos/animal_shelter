@@ -12,7 +12,10 @@ import multer from 'multer';
 import { httpError } from './validate.js';
 
 // server/uploads: two folders up from this file (middleware -> src -> server)
-export const UPLOAD_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../uploads');
+// Tests override the folder so their uploads never touch the normal animal photos.
+export const UPLOAD_DIR = process.env.ANIMAL_UPLOAD_DIR
+  ? path.resolve(process.env.ANIMAL_UPLOAD_DIR)
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true }); // create the folder if it doesn't exist yet
 
 // Only these image types are allowed. The extension comes from the real file type,

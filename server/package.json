@@ -4,7 +4,8 @@
   "description": "Animal Shelter Website API - CSC 448",
   "main": "src/index.js",
   "scripts": {
-    "dev": "nodemon src/index.js"
+    "dev": "nodemon src/index.js",
+    "test": "node --test tests/api.test.js"
   },
   "keywords": [],
   "author": "Solomon Junnuri and Grace Akintoye",
