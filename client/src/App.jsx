@@ -26,6 +26,7 @@ import AdminVolunteers from './pages/admin/AdminVolunteers';
 import Contact from './pages/Contact';
 import AdminMessages from './pages/admin/AdminMessages';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import Profile from './pages/Profile';
 
 export default function App() {
   return (
@@ -33,20 +34,16 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route element={<Layout />}>
-            {/* Public pages */}
             <Route index element={<Home />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
-
-            {/* Grace's routes (animals, favorites, profile, admin animals) */}
             <Route path="animals" element={<Animals />} />
             <Route path="animals/:id" element={<AnimalProfile />} />
             <Route path="favorites" element={<RequireRole roles={['user']}><Favorites /></RequireRole>} />
             <Route path="admin/animals" element={<RequireRole roles={['admin']}><AdminAnimals /></RequireRole>} />
             <Route path="admin/animals/new" element={<RequireRole roles={['admin']}><AnimalForm key="new" /></RequireRole>} />
             <Route path="admin/animals/:id/edit" element={<RequireRole roles={['admin']}><AnimalForm key="edit" /></RequireRole>} />
-
-            {/* Solomon's routes (adoption, volunteer, contact, admin dashboard) */}
+            <Route path="profile" element={<RequireRole><Profile /></RequireRole>} />
             <Route path="admin" element={<RequireRole roles={['admin']}><AdminDashboard /></RequireRole>} />
             <Route path="contact" element={<Contact />} />
             <Route path="admin/messages" element={<RequireRole roles={['admin']}><AdminMessages /></RequireRole>} />
@@ -55,7 +52,6 @@ export default function App() {
             <Route path="admin/applications" element={<RequireRole roles={['admin']}><AdminApplications /></RequireRole> } />
             <Route path="volunteer" element={<Volunteer />} />
             <Route path="admin/volunteers" element={ <RequireRole roles={['admin']}><AdminVolunteers /></RequireRole>} />
-
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

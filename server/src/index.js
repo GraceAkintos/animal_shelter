@@ -55,8 +55,6 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/animals', animalRoutes);
 app.use('/api/favorites', favoriteRoutes);
-
-// Solomon adds: /api/adoptions, /api/volunteers, /api/contact, /api/admin
 app.use('/api/adoptions', adoptionRoutes);
 app.use('/api/volunteers', volunteerRoutes);
 app.use('/api/contact', contactRoutes);
